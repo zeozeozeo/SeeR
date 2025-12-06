@@ -1,0 +1,1286 @@
+<html>
+<head>
+<title>SeeR - a multipurpose C-scripting library</title>
+<body>
+<pre>
+          ____         ______
+         /    \         \   \\
+        |               |     |   Scripting engine
+         \____  ____ ___|     |
+              \/   \\  \\____/      v 0.94a
+        /      |_____|___|   \
+       |      /\    \   |     |
+        \____/  \___/\___/     \
+<p>
+          by Przemyslaw Podsiadly 1998-99
+<p>
+</pre>
+<p>
+<br>
+<br>
+#include &lt;std_disclaimer.h&gt;
+<p><i>
+   "I do not accept responsibility for any effects, adverse or otherwise,<br>
+    that this code may have on you, your computer, your sanity, your dog,<br>
+    and anything else that you can think of. Use it at your own risk."<br>
+<p></i>
+<br>
+<br>
+<br>
+The idea was to make a script engine for any purpose you would need.
+This can be for AI in the game, for macros in an editor or whatever.
+This is for things you cannot (or don't want to) have compiled
+(hard-coded) inside your program. The idea was to make it easy to
+learn, and though it's a C library, SeeR is (or will be) an almost
+complete C/C++ compiler.
+<p>
+<h1><a name="Contents">Contents</a></h1>
+<p>
+<ul><h4>
+<li><a href="#Using SeeR">Using SeeR</a>
+<li><a href="#How do I set up SeeR">How do I set up SeeR</a>
+<li><a href="#Basics_toc">Basics</a>
+<li><a href="#Compilation_toc">Compilation</a>
+<li><a href="#Instance_toc">Instance</a>
+<li><a href="#Multitasking_toc">Multitasking</a>
+<li><a href="#Error reporting_toc">Error reporting</a>
+<li><a href="#Scripting language quick reference_toc">Scripting language quick reference</a>
+<li><a href="#Builtin internal headers_toc">Builtin internal headers</a>
+<li><a href="#Conclusion">Conclusion</a>
+</h4></ul><p>
+<ul><h2>
+<a name="Using SeeR_toc"><li><a href="#Using SeeR">Using SeeR</a>
+</a><a name="How do I set up SeeR_toc"><li><a href="#How do I set up SeeR">How do I set up SeeR</a>
+</a><a name="Basics_toc"><li><a href="#Basics">Basics</a>
+</a><ul><h4>
+<li><a href="#SeeR_VERSION">SeeR_VERSION</a>
+<li><a href="#SeeR_VERSION_STR">SeeR_VERSION_STR</a>
+<li><a href="#SeeR_DATE">SeeR_DATE</a>
+<li><a href="#SeeR_DATE_STR">SeeR_DATE_STR</a>
+<li><a href="#scInit_SeeR">scInit_SeeR</a>
+<li><a href="#scSeeR_Get">scSeeR_Get</a>
+<li><a href="#scSeeR_Set">scSeeR_Set</a>
+<li><a href="#scToggle_Debug">scToggle_Debug</a>
+<li><a href="#scOpen_Debug">scOpen_Debug</a>
+<li><a href="#scClose_Debug">scClose_Debug</a>
+</h4></ul><p>
+<a name="Compilation_toc"><li><a href="#Compilation">Compilation</a>
+</a><ul><h4>
+<li><a href="#scCompile_File">scCompile_File</a>
+<li><a href="#scCompile_Text">scCompile_Text</a>
+<li><a href="#scLoad_Script">scLoad_Script</a>
+</h4></ul><p>
+<a name="Instance_toc"><li><a href="#Instance">Instance</a>
+</a><ul><h4>
+<li><a href="#scCreate_Instance">scCreate_Instance</a>
+<li><a href="#scFree_Instance">scFree_Instance</a>
+<li><a href="#scGet_Script_Size">scGet_Script_Size</a>
+<li><a href="#scGet_This">scGet_This</a>
+<li><a href="#scActual_Instance">scActual_Instance</a>
+<li><a href="#scGet_Symbol">scGet_Symbol</a>
+<li><a href="#scCall_Instance">scCall_Instance</a>
+<li><a href="#scVCall_Instance">scVCall_Instance</a>
+<li><a href="#scStart_Instance">scStart_Instance</a>
+<li><a href="#scVar">scVar</a>
+<li><a href="#scNameVar">scNameVar</a>
+<li><a href="#scAdd_Internal_Header">scAdd_Internal_Header</a>
+<li><a href="#scAdd_External_Symbol">scAdd_External_Symbol</a>
+<li><a href="#scAdd_Member_Symbol">scAdd_Member_Symbol</a>
+<li><a href="#scExport_Kernel">scExport_Kernel</a>
+<li><a href="#scGet_Title">scGet_Title</a>
+<li><a href="#scGet_Author">scGet_Author</a>
+<li><a href="#scGet_Instance_Title">scGet_Instance_Title</a>
+<li><a href="#scStandardDispatcher">scStandardDispatcher</a>
+<li><a href="#scIgnore_Rights">scIgnore_Rights</a>
+<li><a href="#scSet_Priority">scSet_Priority</a>
+<li><a href="#scGet_Priority">scGet_Priority</a>
+<li><a href="#scGet_Actual_Priority">scGet_Actual_Priority</a>
+<li><a href="#scPriorityGuard">scPriorityGuard</a>
+<li><a href="#scKernelOnly">scKernelOnly</a>
+</h4></ul><p>
+<a name="Multitasking_toc"><li><a href="#Multitasking">Multitasking</a>
+</a><ul><h4>
+<li><a href="#scGet_Scheduler">scGet_Scheduler</a>
+<li><a href="#scSet_Scheduler">scSet_Scheduler</a>
+<li><a href="#scPause_Instance">scPause_Instance</a>
+<li><a href="#scKill_Instance">scKill_Instance</a>
+<li><a href="#scGet_Instance_Status">scGet_Instance_Status</a>
+<li><a href="#scVLaunch_Instance">scVLaunch_Instance</a>
+<li><a href="#scLaunch_Instance">scLaunch_Instance</a>
+<li><a href="#scContinue_Instances">scContinue_Instances</a>
+<li><a href="#scFork_Instance">scFork_Instance</a>
+<li><a href="#scGet_Forked">scGet_Forked</a>
+<li><a href="#scGet_Actual_Forked">scGet_Actual_Forked</a>
+<li><a href="#scKill_Forked_Instances">scKill_Forked_Instances</a>
+<li><a href="#scGet_Forked_Status">scGet_Forked_Status</a>
+<li><a href="#scKill_My_Forked_Instances">scKill_My_Forked_Instances</a>
+<li><a href="#scKill_Forked">scKill_Forked</a>
+</h4></ul><p>
+<a name="Error reporting_toc"><li><a href="#Error reporting">Error reporting</a>
+</a><ul><h4>
+<li><a href="#scErrorNo">scErrorNo</a>
+<li><a href="#scErrorMsg">scErrorMsg</a>
+<li><a href="#scErrorLine">scErrorLine</a>
+</h4></ul><p>
+<a name="Scripting language quick reference_toc"><li><a href="#Scripting language quick reference">Scripting language quick reference</a>
+</a><ul><h4>
+<li><a href="#import">import</a>
+<li><a href="#export">export</a>
+<li><a href="#secured">secured</a>
+<li><a href="#__vcpu">__vcpu</a>
+<li><a href="#fork">fork</a>
+<li><a href="#author">author</a>
+<li><a href="#title">title</a>
+<li><a href="#typeof">typeof</a>
+<li><a href="#script">script</a>
+<li><a href="#SeeR">SeeR</a>
+<li><a href="#WAIT">WAIT</a>
+<li><a href="#NULL">NULL</a>
+<li><a href="#c_import">c_import</a>
+<li><a href="#include">include</a>
+</h4></ul><p>
+<a name="Builtin internal headers_toc"><li><a href="#Builtin internal headers">Builtin internal headers</a>
+</a><ul><h4>
+<li><a href="#Instances">Instances</a>
+<li><a href="#Kernel">Kernel</a>
+<li><a href="#stdlib">stdlib</a>
+</h4></ul><p>
+<a name="Conclusion_toc"><li><a href="#Conclusion">Conclusion</a>
+</a></h2></ul>
+<br>
+<h1><a name="Using SeeR">Using SeeR</a></h1>
+<p>
+For <b>GENERAL RELEASE INFORMATION</b> see readme.txt.
+There you will find general introduction, copyright details, and
+information about how to install SeeR and link your program with it.
+There is all about seerc compiler, examples and so on.
+<p>
+This document is only the manual of SeeR the scripting lib.
+<p>
+<br><!-------------------------------------------------------------------->
+<h1><a name="How do I set up SeeR">How do I set up SeeR</a></h1>
+<p>
+   But first I would like to explain some vocabulary. So:<br>
+<p>   <lu>
+    <li><b>program</b> - the normal C/C++ program, in which you may
+    load/compile/execute scripts;
+    <li><b>script source</b> - that's difficult - the source code of the script;
+    <li><b>script</b> - the script source after compilation;
+    <li><b>instance</b> - the script prepared for execution - with allocated
+    space for stack, data, registers. Only instance you can execute. You
+    can do this as many time as you wish. You do this by calling script's
+    functions. Between such calls the contents of global variables is preserved.
+<p>   </lu>
+   The first thing you shouldn't forget is to include SeeR header:<br>
+<p><pre>
+   #include &lt; seer.h &gt;
+<p></pre>
+<br><p>
+   Then init SeeR (some functions may try to initialize SeeR if you
+   haven't done this before, like compilation routines, but some may
+   crash!):
+<p></p>
+<br><pre>
+   <b>scInit_SeeR</b>();
+<p></pre>
+<br><p>
+   Using <b>scSeeR_Get</b>(...) and <b>scSeeR_Set</b>(...) functions you may get some
+   SeeR informations, like SeeR version and release mode (release, debug),
+   the number of lines compiled recently. There are also some options you
+   may alter, like optimization flags, dispatcher functions, callback
+   function etc.
+<p></p>
+<br><p>
+   What next? You may export all symbols your scripts may use.
+   SeeR can use any main-program function or variable (I call them
+   <i>symbols</i>) you give him.
+   Use scAdd_External_Symbol (scAddExtSym for shorter) or
+   scAdd_Member_Symbol to do this.Examples:
+<p></p>
+<br><pre>
+    <b>scAdd_External_Symbol</b>("printf",printf);
+    <b>scAddExtSym</b>(scanf);<i>//this is the shorter version</i>
+    <b>scAdd_External_Symbol</b>("cls",my_clear_screen);<i>//the names can differ</i>
+<p></pre>
+<br><p>
+   In the script you can import also class member functions. But to import
+   such a function your main program does not have to be written in C++.
+   With non-objective C you can have objective scripts without any problems.
+   Below you see two member-functions imported: from the normal C++ member
+   and from the C function pretending to be member-function.
+<p></p>
+<br><pre>
+    <b>scAdd_Member_Symbol</b>("string.append",string::append);
+    <b>scAdd_Member_Symbol</b>("string.operator[]",string_operatorINDEX);
+<p></pre>
+<br><p>
+   You may also make some internal headers. In a script you can #include
+   files (like <b>#include "file.h"</b>) or include special internal headers
+   (<b>#include internal</b>). The internal header is just a string (char *)
+   in the program, which contains what a normal header files use to.
+<p></p>
+<br><p>
+   You can provide also custom dispatchers (quite advanced, only for
+   experienced, but see exclassc for details).
+<p></p>
+<br>   <p>
+   When you have a script-source, you may compile it. The compiled
+   script is stored in a variable of type <b>scScript</b>. There are two
+   special functions for this : scCompile_File and scCompile_Text.
+   Examples:
+<p>   <pre>
+   <b>scScript</b> s1,s2;
+<p>
+   s1=<b>scCompile_File</b>("script.sc");
+<p>
+   if (!s1)
+    {printf("Error during compilation:\n%s\nIn line:%s\n",scErrorMsg,scErrorLine);
+     exit(scErrorNo);
+    }
+<p>   </pre>
+   or the text version
+<p>   <pre>
+   s2=<b>scCompile_Text</b>(
+   "#title \"The textual script\"\n"
+<p>
+   "import int printf(char *,...);\n"
+<p>
+   "export Info;\n"
+   "export life;\n"
+<p>
+   "int life=21;\n"
+<p>
+   "int Info(int age)\n"
+   "{\n"
+   " life+=age;\n"
+   " printf(\"I'm Goldfryd. I'm %d years old.\",life);\n"
+   " return life;\n"
+   "}\n"
+   );
+<p>
+   if (!s2)
+    {printf("Error during compilation:\n%s\nIn line:%s\n",scErrorMsg,scErrorLine);
+     exit(scErrorNo);
+    }
+<p>   </pre>
+<br>   </p>
+<br>   <p>
+   Now create instances (scCreate_Instance) for the scripts (each script
+   can have plenty of them). The instance is of type <b>scInstance</b>. Here the
+   script <i>s2</i> has two instances: <i>in1</i> and <i>in2</i>.
+<p>   </p>
+<br>   <pre>
+   <b>scInstance</b> *in1,*in2;
+<p>
+   in1=<b>scCreate_Instance</b>(s2,"");
+<p>
+   if (<b>scErrorNo</b>) <i>//in scErrorNo there is an error numer</i>
+      printf("Runtime error :\n%s\n",<b>scErrorMsg</b>);
+<p>
+   in2=<b>scCreate_Instance</b>(s2,"");
+<p>
+   if (<b>scErrorNo</b>)
+      printf("Runtime error :\n%s\n",<b>scErrorMsg</b>);
+<p>   </pre>
+<br>   <p>
+   Since now you can access variables from the instances, call functions,
+   and so on. You can do even multitasking (several instances running together
+   in peace).<br>
+   The first thing is that the symbol has to be exported.
+   That is done in the script-source using keyword <b>export</b>:
+<p>   <pre>
+   <b>export</b> life;
+   int life=21;
+<p>   </pre>
+   To access such a function/variable, the program has to find out its
+   address. You do it with <b>scGet_Symbol</b>.<br>
+   To access a variable:<br>
+<p>   <pre>
+   <b>scVar</b>(in1,<b>scGet_Symbol</b>(in1,"life"),int)=24;
+    or
+   <b>scNameVar</b>(in1,"life",int)=24;
+<p>   </pre>
+   Or, when you access the variable more often, you can get the address
+   only once to make it faster:
+<p>   <pre>
+   int address=<b>scGet_Symbol</b>(in1,"life");
+<p>
+   for(i=0;i<50;i++);
+      <b>scVar</b>(in1,address,int)=i;
+<p>   </pre>
+   To call a function:<br>
+<p>   <pre>
+   i=<b>scCall_Instance</b>(in1,<b>scGet_Symbol</b>(in1,"Info"),<u>1</u>);
+<p>   </pre>
+   Above, the <i>1</i> is the parameter to script-function <i>Info</i>.
+   This is the normal way of calling. In this situation SeeR knows how
+   many arguments the function <i>Info</i> needs.<br>
+   But when you want to call a function with variable number of arguments,
+   SeeR does not know how many arguments you really pass. In those situations
+   you should use the other, more general way, where you explicitly give
+   the size (in bytes) of arguments:
+<p>   <pre>
+   int argument=<u>1</u>;
+   i=<b>scVCall_Instance</b>(in1,<b>scGet_Symbol</b>(in1,"Info"),<u>sizeof(int)</u>,<u>&argument</u>);
+<p>   </pre>
+   This function does not take the arguments to script-function explicitly,
+   but needs the pointer to arguments. That's why <i>&argument</i> is given.
+<p>   </p>
+<br>   <p>
+   When you are finished with this, you can deallocate instance with
+<p>   <pre>
+   <b>scFree_Instance</b>(in1);
+   <b>scFree_Instance</b>(in2);
+<p>   </pre>
+   The script you deallocate with standard C <i>free</i>:
+<p>   <pre>
+   free(s1);
+   free(s2);
+<p>   </pre>
+<br>   </p>
+<br>
+   So, peace!
+<p>
+<br><!-------------------------------------------------------------------->
+<h1><a name="Basics">Basics</a></h1>
+<p>
+<b>#define <a name="SeeR_VERSION">SeeR_VERSION</a>          100</b><br>
+<b>#define <a name="SeeR_VERSION_STR">SeeR_VERSION_STR</a>      "1.00"</b><br>
+<b>#define <a name="SeeR_DATE">SeeR_DATE</a>             20000101</b><br>
+<b>#define <a name="SeeR_DATE_STR">SeeR_DATE_STR</a>         "2000-01-01"</b><br>
+   The SeeR defines SeeR version and date. To obtain numeric version, write:<br>
+<p><pre>
+ SeeR_VERSION/100.0
+<p></pre>
+   SeeR_DATE stores the date in <i>yyyymmdd</i> format.
+   There are also string versions of above (*_STR).
+<p>
+<b>void <a name="scInit_SeeR">scInit_SeeR</a>(void)</b><br>
+   Initialises the SeeR library. A good thing is to call this before any
+   play with SeeR. But you may also forget it. Some functions just check if
+   SeeR has been inited, and if not they init it (so call this function).
+<p>
+<b>int <a name="scSeeR_Get">scSeeR_Get</a>(int,...);</b><br>
+   This function is provided for common unified method of getting
+   state of SeeR.<br>
+   The first parameter is the option which state you want to get.
+   Following parameters are just parameters to those options.
+<p>
+   This is the list of valid get-only options. If it is not stated
+   explicitly what parameters they require, they take no parameters.
+<p>   <ul>
+   <li><b>scSeeR_Version</b>       - returns SeeR_VERSION <br>
+   <li><b>scSeeR_Build</b>         - returns build version, that is:<br>
+     <i>scSeeR_Build_Release</i> - SeeR may not debug, but is fastest<br>
+     <i>scSeeR_Build_Debug</i>   - SeeR may generate debug files<br>
+   <li><b>scSeeR_LinesCompiled</b> - returns number of lines compiled during
+   latest compilation<br>
+   <li><b>scSeeR_ParamCount</b> - returns the size in bytes of parameters
+   passed to imported function<br>
+<p>   </ul>
+   This is the list of other options, which can be both set and get. When get:
+<p>   <ul>
+   <li><b>scSeeR_SafeMode</b>       - if SeeR restricts user from using some unsafe features (like pointers - in future) <b><i>(UNIMPLEMENTED)</i></b>
+   <li><b>scSeeR_Debugging</b>      - if debugging is on
+   <li><b>scSeeR_Dispatcher</b>     - get function dispatcher,
+    <br><u>parameter:</u>int nr
+   <li><b>scSeeR_ExprOpcode</b>     - if SeeR outputs statement separator opcode <b>EXPR</b>
+   <li><b>scSeeR_StackSize</b>      - get stack size in bytes
+<p>   </ul>
+<br>
+<b>bool <a name="scSeeR_Set">scSeeR_Set</a>(int,...);</b><br>
+   This function is provided for common unified method of setting
+   options to SeeR.<br>
+   The first parameter is the option which state you want to set. Following
+   parameters are just parameters to those options.
+<p>
+   This is the list of valid set-only options. If it is not stated
+   explicitly what parameters they require, they take no parameters.
+<p>   <ul>
+   <li><b>scSeeR_OpenDebug</b> - open debug file, starts debugging
+    <br><u>parameter:</u>char *filename<br>
+   <li><b>scSeeR_CloseDebug</b> - close file,Stop debugging
+<p>   </ul>
+   This is the list of other options, which can be both set and get. When set:
+<p>   <ul>
+   <li><b>scSeeR_SafeMode</b>       - if SeeR restricts user from using some unsafe features (like pointers - in future) <b><i>(UNIMPLEMENTED)</i></b>
+    <br><u>parameter:</u>int mode
+   <li><b>scSeeR_Debugging</b>      - if debugging is on
+    <br><u>parameter:</u>int on
+   <li><b>scSeeR_Dispatcher</b>     - set function dispatcher,
+    <br><u>parameter:</u>int nr,void *scFunctionDispatcher
+   <li><b>scSeeR_ExprOpcode</b>     - output statement separator opcode (EXPR), false - execution is faster, but in multitasking script may not be interrupted every X instructions
+    <br><u>parameter:</u>bool EXPR
+   <li><b>scSeeR_StackSize</b>      - set stack size for next compiled script, in bytes
+    <br><u>parameter:</u>int stack_size_in_bytes
+<p>   </ul>
+<br>
+<b>scSeeR_Set and scSeeR_Get Examples:</b>
+<p><pre>
+ if (!scSeeR_Set(scSeeR_OpenDebug,"debug.txt"))
+    {printf("Unable to start debugging.!\n");exit(1);}
+<p>
+ if (scSeeR_Get(scSeeR_Debugging))
+    {scSeeR_Set(scSeeR_CloseDebug);}
+<p>
+ scSeeR_Set(scSeeR_StackSize,512);
+<p></pre>
+<br>
+<b>void <a name="scToggle_Debug">scToggle_Debug</a>(bool debon);</b><br>
+   Toggles debugging on and off. When debugging is on, compilation and
+   execution process is described in a debug file (this is done by
+   SeeRC for example). This can be also done with -->scSeeR_Set.
+   Debugging makes compilation and execution a lot slower, so you should
+   have this in mind when using this.
+<p>
+   <u>WARNING:</u> Debug does work only in debug version of library. In release
+   version these 3 functions do completely NOTHING. This restriction is
+   set for speed reasons.
+<p>
+<b>void <a name="scOpen_Debug">scOpen_Debug</a>(char *filename);</b><br>
+   Opens a debug file named filename and toggles debugging on.
+   This can be also done with -->scSeeR_Set.
+<p>
+<b>void <a name="scClose_Debug">scClose_Debug</a>();</b><br>
+   Closes debug file and also turns debugging off.
+   This can be also done with -->scSeeR_Set.
+<p>
+<br><!-------------------------------------------------------------------->
+<h1><a name="Compilation">Compilation</a></h1>
+<p>
+<b>scScript <a name="scCompile_File">scCompile_File</a>(char *);</b><br>
+<b>scScript <a name="scCompile_Text">scCompile_Text</a>(char *);</b><br>
+   Compiles the source loaded from File or from memory (stored simply as
+   char* ended with 0).
+   Return the compiled script in scScript (which is btw. simply a char*).
+<p>
+   If return NULL, that means something went wrong. The scErrorNo contains
+   the info on this.
+<p>
+<b>scScript <a name="scLoad_Script">scLoad_Script</a>(char *);</b><br>
+  This one only loads precompiled (e.g using SeeRC) script to memory. It's
+  now ready to be used as instance.
+  It can be useful when you have many scripts and compilation of them take
+  some time or you don't want final users to change them. In these situations
+  you simply compile the script using SeeRC (or WSeeRC) or with your custom-
+  built "level-designer", or something...
+<p>
+  This function is very simple thingy. As this loads only from normal files,
+  you may be in need of loading a script from for example datafile. You may
+  implement it very easly. Follow this (I hope I'm not wrong somewhere there):
+<p>
+<br>  <pre>
+  scScript MyLoad(char *filename)
+  {int size=my_file_size(filename);
+   scScript JA=malloc(size+1);
+   MyFile *f=my_open_file(filename);
+   my_fileread(f,JA,size);
+   my_close_file(f);
+   JA[size]=0;//remember to add this!!
+  }
+<p>  </pre>
+  (if you have problems, see to the sources before mailing me;-)
+<p>
+<h1><a name="Instance">Instance</a></h1>
+<p>
+<b>scInstance* <a name="scCreate_Instance">scCreate_Instance</a>(scScript script,char* variables,...);</b><br>
+   To run a script, first you have to create instance of it using this routine.
+   Having an instance, you can then call any function, access any variable from
+   the script.
+   <b><i>(Not implemented:)</i></b>
+   Variables is a list of variables in script you want to initialize with
+   specific values,like this:
+<p>
+<br>   <pre>
+   Character* Human[2];
+   Human[1].inst=scCreate_Instance(scrpt,"this group",&Human[1],1);
+<p>   </pre>
+<br>
+   (with `Character* this' and 'int group' in the script)
+<p>
+<b>void <a name="scFree_Instance">scFree_Instance</a>(scInstance *sci);</b><br>
+   Frees memory allocated to the instance (<u>WARNING:</u>first it should be killed
+   if in multitasking mode!!!).
+<p>
+<b>int <a name="scGet_Script_Size">scGet_Script_Size</a>(scScript);</b><br>
+   Returns size of script in bytes (e.g. for storing in file), or 0 if not
+   a valid SeeR script.
+<p>
+<b>scInstance* <a name="scGet_This">scGet_This</a>();</b><br>
+   Returns scActual_Instance, that is an instance being actually run
+   (the instance that called an imported function calling scGet_This).
+   If none is actually running, it returns NULL.
+<p>
+<b>scInstance* <a name="scActual_Instance">scActual_Instance</a>;</b><br>
+   This is set every time you call scCall_Instance, scVCall_Instance and
+   for every instance in scContinue_Instances. When these functions exit,
+   it's set to NULL. It points to an instance being actually executed.
+<p>
+<b>int <a name="scGet_Symbol">scGet_Symbol</a>(scInstance*,char *);</b><br>
+   Returns an address of specified symbol in instance - not a valid pointer,
+   just address relative to the script address. It may be different for
+   two different instances of the same script, but doesn't change in time.
+   So you can read address only once per instance, and then use stored address
+   (that will significantly increase speed of accessing variables and calling
+   functions).
+   If symbol hasn't been found in the instance, it returns -1.
+<p>
+<b>int <a name="scCall_Instance">scCall_Instance</a>(scInstance*,int address,...);</b><br>
+   Starts a function from specified address in the script. Parameters after
+   address are parameters to this function. The function address can be obtained
+   using scGet_Symbol(...),e.g.
+<p>   <pre>
+   x=scCall_Instance(inst,scGet_Symbol(inst,"move"),10);//10 is a parameter
+<p>   </pre>
+   The function returns the return value of this function (only if it's 4-bytes
+   long, so it cant be long long, double or struct). It also sets -->scErrorNo
+   if any error happens during execution.
+<p>
+<b>int <a name="scVCall_Instance">scVCall_Instance</a>(scInstance* inst,int address,int paramc,int *params);</b><br>
+   Alike previous function it calls a function, but parameters are passed
+   via params pointer(paramc is size of parameters in BYTES).
+<p>
+<b>void <a name="scStart_Instance">scStart_Instance</a>(scInstance *,...);</b><br>
+   Starts `main' function in the script.
+<p>
+<b>macro <a name="scVar">scVar</a>(scInstance* inst,int adr,type)</b><br>
+<p>
+   Macro for accessing a variable exported in script of inst-instance.
+   e.g x=scVar(inst,scGet_Symbol(inst,"x"),int);
+   or scVar(inst,scGet_Symbol(inst,"x"),int)=5;
+<p>
+<b>macro <a name="scNameVar">scNameVar</a>(scInstance *ins,char *name,type)</b><br>
+<p>
+   This macro is just shortcut for:
+   <b>scVar</b>(ins,scGet_Symbol(ins,name),type).
+<p>
+<b>void <a name="scAdd_Internal_Header">scAdd_Internal_Header</a>(char *name,char *contents);</b><br>
+   Specifies the include contents of a header "file" that can be included
+   in script using #include name (without ""!).
+<p>
+<b>void <a name="scAdd_External_Symbol">scAdd_External_Symbol</a>(char *,void *);</b><br>
+   Specifies the symbol (function or variable) you give (export to)
+   your scripts.
+   This affects all instances & scripts.
+   e.g.<pre>
+   Add_External_Symbol("printf",printf);       //for a function
+   Add_External_Symbol("gamelogic",&gamelogic);// for a variable
+<p>   </pre>
+<br>
+<b>void <a name="scAdd_Member_Symbol">scAdd_Member_Symbol</a>(char *,...);</b><br>
+   Does the same as scAdd_External_Symbol, you can give it anything.
+   Also class-members (hence the name). You can even forget about
+   the previous(scAdd_External_Symbol).
+   The must example:
+<p>   <pre>
+   Add_Member_Symbol("NPC.move",NPC::move);
+<p>   </pre>
+<br>
+<b>void <a name="scExport_Kernel">scExport_Kernel</a>();</b><br>
+   Sets up an internal header `Kernel' and adds all external symbol
+   it lists. (->Builtin internal headers)
+<p>
+<b>char* <a name="scGet_Title">scGet_Title</a>(scScript);</b><br>
+<b>char* <a name="scGet_Author">scGet_Author</a>(scScript);</b><br>
+<b>char* <a name="scGet_Instance_Title">scGet_Instance_Title</a>(scInstance*);</b><br>
+   Retrieves author and title information out of the script or instance.
+   Not existing scGet_Instance_Author(i) would be equivalent to
+   scGet_Author(i->code).
+<p>
+<b>void <a name="scStandardDispatcher">scStandardDispatcher</a></b>
+<b>      (int *result,void *function,int *params,int paramcount,unsigned int options);</b><br>
+   Dispatchers have been introduced in SeeR 0.93. It happened that I wanted
+   SeeR to be used in a bigger project. And they wanted it to be portable.
+   Problem! While I had written routines for calling functions/member functions
+   for GCC and VC on Intels only, to make it portable I wrote some C equivalents.
+   But they are still not portable (they would although work on many systems).
+   That's why I made DISPATCHERs. This is the way to let the user implement
+   the calling convention mechanism himself.
+<p>
+   When you <a href="#import">import</a> a function normally, the dispatcher # 0 will be used
+   to call it (which is btw scStandardDispatcher). But when you use
+   "import(1)",  the dispatcher # 1 will be used. SeeR implements both
+   dispatchers number 0 and 1.
+   You may implement some more dispatchers - up to 15 (14 should be enough
+   for everyone ;-).
+<p>
+   So the dispatcher must be something like this:
+<p>   <pre>
+   typedef void (*scFunctionDispatcher)
+     (int *result,void *function,int *params,int paramcount,unsigned int options);
+<p>   </pre>
+   What the arguments mean:
+<p>   <ul>
+   <li>result is pointer to something, where you should store the result of the
+   function, e.g. int or double (don't care that it's defined as int *, it may
+   be equally good double *);
+   <li>function is a pointer to function, that should be called;
+   <li>params is a table of parameters to function (it's part of the stack);
+   <li>paramcount is the size of parameters in bytes;
+   <li>options:<br>
+     options & scDispatch_Double - true, if result is a double, not int;<br>
+     options & scDispatch_Member - true, if the function is member of a class;
+                                   in this situation the first parameter is
+                                   'this' (a pointer to the object).<br>
+<p>   </ul>
+   Example taken from SeeR's source distribution:
+<p>   <pre>
+   void scCDispatcher
+   (int *result,void *function,int *params,int paramcount,unsigned int options)
+   {
+     if (options&scDispatch_Member)
+     {//C++ call - convert to typical C call, so 'this' is the first param.
+           options^=scDispatch_Member;//erase member flag
+     }
+     //call the default dispatcher
+     scStandardDispatcher(result,function,params,paramcount,options);
+   }
+<p>   </pre>
+   and somewhere below I set scCDispatcher as dispatcher # 1:
+<p>   <pre>
+   scSeeR_Set(scSeeR_Dispatcher,1,scCDispatcher);
+<p>   </pre>
+<br>
+   Since version 0.94, SeeR provides some classes, which use this dispatcher
+   (because SeeR is written in pure C, it cannot use dispatcher 0 for calling
+   member functions).
+<p>
+<b>bool <a name="scIgnore_Rights">scIgnore_Rights</a>;</b><br>
+   If true, makes all the functions ignore priorities at all, even if they
+   check the priority via scPriority_Guard or scKernel_Only.
+<p>
+<b>void <a name="scSet_Priority">scSet_Priority</a>(scInstance*, int priority_level);</b><br>
+   Sets the priority to an instance. Priority is simply an int number.
+   Here are the standard values:
+<p>   <pre>
+   scrights_USER        0       lowest priority
+   scrights_KERNEL      256
+   scrights_TOP         MAXINT  maximum priority - no instance is being run
+<p>   </pre>
+<br>
+<b>int <a name="scGet_Priority">scGet_Priority</a>(scInstance* ins);</b><br>
+  Gets priority of an instance. If ins==NULL returns scNONE.
+<p>
+<b>int <a name="scGet_Actual_Priority">scGet_Actual_Priority</a>();</b><br>
+   =scGet_Priority(scActual_Instance);
+<p>
+<b>#define <a name="scPriorityGuard">scPriorityGuard</a>(priority,rets)</b><br>
+   This macro is to be used in functions that are protected, i.e that
+   cannot be called by instances that do not have enough priority.
+   This sets a runtime error and returns rets (can be `;' for functions
+   returning void). See exmulti.
+<p>
+<b>#define <a name="scKernelOnly">scKernelOnly</a>(rets)</b><br>
+   =scPriorityGuard(scrights_KERNEL,rets);
+<p>
+<h1><a name="Multitasking">Multitasking</a></h1>
+<p>
+   Multitasking mode is a simple way to run many instance at the same
+   time. For example, when you make RPG engine, each character (NPC)
+   has it's own instance running. He is also able to have more instances
+   of the same script operating on the same data (by forking).
+<p>
+   The scheduler (scScheduler) contains list of all running instances
+   (processes). It is used by scContinue_Instances() to run all of them.
+   Now you are able to switch schedulers, so you can set up two or more
+   schedulers being run in different frequency. For example you
+   can have scheduler for real-time instances, that move characters,
+   and more rare ones, that do more complex operations, like working
+   out the main tactics and sending orders to computer's characters.
+   In regulation-systems this is called a layer model (OK, maybe it
+   has a different term in English, I only know the Polish terms in
+   this matter :-(.
+<p>
+<b>scScheduler* <a name="scGet_Scheduler">scGet_Scheduler</a>();</b><br>
+   Returns actual scheduler.
+<p>
+<b>scScheduler* <a name="scSet_Scheduler">scSet_Scheduler</a>(scScheduler*);</b><br>
+   Sets new scheduler. It returns the previous one.
+   If you pass NULL to it, it'll create a new empty one.
+<p>
+<b>void <a name="scPause_Instance">scPause_Instance</a>(scInstance*,int pause);</b><br>
+   If (pause) freezes the instance in scheduler queue, else unfreezes.
+   Freezed (paused) instance is not processed by the scheduler.
+<p>
+<b>void <a name="scKill_Instance">scKill_Instance</a>(scInstance*);</b><br>
+   Removes an instance from the scheduler queue - it won't run in all
+   further calls of scContinue_Instance until next scLaunch_Instance.
+<p>
+<b>int <a name="scGet_Instance_Status">scGet_Instance_Status</a>(scInstance *);</b><br>
+   Returns status of an instance:
+<p>   <pre>
+    scstatus_FREE    - instance is not run or does not exist
+    scstatus_RUNNING - it's in scheduler and is not paused
+    scstatus_PAUSED  - it's paused
+<p>   </pre>
+<br>
+<b>int <a name="scVLaunch_Instance">scVLaunch_Instance</a>(scInstance* inst,int spd,int address,int paramc,int *params);</b><br>
+   This function is the same to scLaunch_Instance like function
+   scVCall_Instance to scCall_Instance.
+   It does the same as scLaunch_Instance, but here we pass parameters via
+   params, and size in _BYTES_ of parameters should be in paramc.
+<p>
+<b>int <a name="scLaunch_Instance">scLaunch_Instance</a>(scInstance* inst,int spd,int address,...);</b><br>
+   Tells SeeR scheduler that you want the instance and function at
+   address to be processed in multitasking mode. It's not executed
+   yet. You have to call scContinue_Instances to execute the scheduler -
+   a list of instances (you can launch many simoultanously running different
+   instances).
+   <u>WARNING:</u>You cannot launch previously launched and not killed instance!!!
+        (to launch instance twice at the same time, use forking-desc. below)
+        The error will be returned.
+   The spd parameter is speed of instance running
+   (ie spd=10 - every 10th instruction or WAIT instruction, scheduler
+   freezes instance and calls next one in scContinue_Instances function).
+<p>
+<b>int <a name="scContinue_Instances">scContinue_Instances</a>(void);</b><br>
+   Continues running all previously launched instances. Returns number of
+   running instances (ie 0 if none). If it returns -1 - an error must have
+   occured during process of running any instance. Flag scErrorNo is then
+   set to appropriate error value. The instance that caused a problem is
+   removed (killed) from the running queue and scheduler doesn't process further
+   instances till the next call of scContinue_Instances.
+<p>
+<p><hr><p>
+<br>
+<a href="#fork"><b>Fork</b></a> is a way to create instances from already existing instance (parent).
+But these instances aren't typical - they use the same data segment as it's
+parent. There are many ways to fork an instance and operate on them.
+Each forked instance has it's number.
+<p>
+<b>scInstance* <a name="scFork_Instance">scFork_Instance</a>(scInstance*);</b><br>
+   It's one of the ways to create a forked instance. It returns forked instance,
+   that has it's number (identifying it). Now these instances (parent and child)
+   can be executed independently. They share only common data segment (global
+   script variables).
+<p>
+<b>scInstance* <a name="scGet_Forked">scGet_Forked</a>(scInstance* parent,int no);</b><br>
+   Returns instance forked from parent and has number no. If there is not
+   such an instance, it returns NULL.
+<p>
+<b>scInstance* <a name="scGet_Actual_Forked">scGet_Actual_Forked</a>(int);</b><br>
+   The same as scGet_Forked, but for actually running instance (scGet_This()).
+<p>
+<b>void <a name="scKill_Forked_Instances">scKill_Forked_Instances</a>(scInstance* parent);</b><br>
+   Kills and frees (scFree_Instance) all instances forked from parent. Of
+   course you can also kill each forked one by one. When you kill an
+   instance that has children (forks), one of children will become a parent
+   of others.
+<p>
+<b>int <a name="scGet_Forked_Status">scGet_Forked_Status</a>(int);</b><br>
+<b>void <a name="scKill_My_Forked_Instances">scKill_My_Forked_Instances</a>();</b><br>
+<b>void <a name="scKill_Forked">scKill_Forked</a>(int);</b><br>
+   All these functions operate on scActual_Instance. They do
+   what is done by scGet_Instance_Status, scKill_Forked_Instances and
+   scKill_Instance, but operate on scActual_Instance or it's forks.
+<p>
+<h1><a name="Error reporting">Error reporting</a></h1>
+<p>
+When the compilation finishes, in <b>scErrorNo </b>holds the status of operation.
+Also after creating or executing an instance scErrorNo is set.
+<p>
+<u>WARNING:</u> all compile, run (call & continueing intance) instructions
+clear scErrorNo flag at their begining!
+<p>
+<b>int <a name="scErrorNo">scErrorNo</a>;</b><br>
+   May holds following value:
+<p>   <ul>
+   <li>scOK if operation was successful
+   <li>other if it wasn't - then you should report it somehow (or whatever)
+<p>   </ul>
+<br>
+<b>char *<a name="scErrorMsg">scErrorMsg</a>;</b><br>
+   Here SeeR stors an error message, like "Script( 31):parse error"
+   (in brackets there is a line number). The debug version of SeeR generates
+   some more information (SeeR's source file and line, that reported that
+   error).
+<p>
+<b>char *<a name="scErrorLine">scErrorLine</a>;</b><br>
+   Here is stored a copy of line that caused an error (valid if error appeared
+   during compilation).
+<p>
+<h1><a name="Scripting language quick reference">Scripting language quick reference</a></h1>
+<p>
+The language is almost like C. See restrictions for not implemented
+features of the language.
+<p>
+NOTE: when I write something in {}, it does not mean you have to
+put this in {}, but I want to accent that it's not a keyword.
+So<pre>
+        import {declaration}
+</pre>may extend to<pre>
+        import int x;
+</pre>and not<pre>
+        import {int x;}
+<p></pre>
+<br>
+<h3>New keywords:</h3>
+<p>
+<b>keyword <a name="import">import</a></b><br>
+<u>Usage:</u><br>
+   import <i>{declaration}</i><br>
+   import (<i>dispatcher_number</i>) <i>{declaration}</i><br>
+   import (<i>dispatcher_number</i>)(<i>import_name</i>) <i>{declaration}</i><br>
+<p>
+   The declaration of imported from outside (the program) function or
+   variable. Default import uses dispatcher 0.
+<p>
+   In the second version (with a number) you can explicitly put the
+   dispatcher number. See also <a href="#scStandardDispatcher">dispatcher</a>.
+<p>
+   <u>WARNING:</u>dispatcher 0 and 1 are both implemented in SeeR and we recommend
+   you don't change them. Use 2nd and above (up to 15).
+<p>
+   If you want to import functions with the same name, but different
+   parameters, you will have problem with import names (they will be
+   the same). In such situation you use the third variant, where you
+   can explicitly state the import name. Example:
+<p>   <pre>
+   class string{
+   import string operator+(string& x);
+   import(operator+(char*)) string operator+(char *x);
+   };
+<p>   </pre>
+<br>
+<b>keyword <a name="export">export</a></b><br>
+<u>Usage:</u><br>
+   export <i>{name}</i><br>
+<p>
+   Specifies symbol (function or variable) that can be accessed from outside
+   the script.
+   Example:
+   script.sc
+<p>   <pre>
+   export main;
+   int go() {printf("go()\n");return 0;}
+   int main() {printf("main()\n");return 1;}
+<p>   </pre>
+   In prog.c you may use
+<p>   <pre>
+     i=scCall_Instance(in,scGet_Symbol(in,"main"));
+   </pre> but not <pre>
+     i=scCall_Instance(in,scGet_Symbol(in,"go"));
+   </pre> (where in is a valid scInstance* ).
+<p>
+<br>
+<br>
+<b>keyword <a name="secured">secured</a></b><br>
+<u>Usage:</u><br>
+   secured <i>statement</i><br>
+<p>
+   The group of instructions specified after `secured' are embrased with
+   CLI ... STI (virtual opcodes, not processor) - this group (and all functions
+   called inside) cannot be interrupted while multitasking. This can be helpful
+   when you compute some numbers inside a script, and while doing so script
+   is interrupted and you use those numbers, they may contain quite undefined
+   values.
+<p>
+<b>keyword <a name="__vcpu">__vcpu</a></b><br>
+<u>Usage:</u><br>
+   __vcpu(<i>i1</i>,...)<br>
+<p>
+   Generate VCPU opcode(s) specified as integers, eg.
+   56 - wait
+   57 - cli
+   58 - sti
+   61 - nop
+<p>
+   <u>CAUTION:</u> wait (opcode 56) has to be passed alone,
+    e.g __vcpu(57,56,58); won't work OK(but separately 3 x __vcpu will)!!!
+<p>
+   <u>WARNING:</u>
+   Better not use it other way that via macro WAIT. The numbers, that
+   SeeRVitualCPU stores its instructions may change in next version of
+   SeeR.
+<p>
+<b>keyword <a name="fork">fork</a></b><br>
+<u>Usage:</u><br>
+   fork <i>statement</i><br>
+   fork (<i>int_variable</i>) <i>statement</i></b><br>
+<p>
+   Only in multitasking mode: creates fork instance that will execute
+   the statement and exit while actual instance continues.
+<p>
+   See also forking in <a href="#Multitasking">Multitasking</a> section above.
+<p>
+   The int_variable will contain the number of forked instance, so
+   later we can check if it has finished.
+<p>
+   Example
+<p><pre>
+   int main(int c)
+   {int i,x,y;
+    fork(i) //creates new process
+     {int l;
+      for (l=0;l<100;l++)x=l*2;
+     }
+    y=5*c+12;
+    while (scGet_Forked_Status(i));//wait till fork ends.
+    //we can also fork like below, when we don't care about the number of forked inst.
+    fork y+=x;//equal to: fork {y+=x;}
+   }
+<p></pre>
+<br>
+<b>directive #<a name="author">author</a></b><br>
+<u>Usage:</u><br>
+   #author "<i>Author full name</i>"<br>
+   #author <i>one_word_nick</i><br>
+<p>
+   Sets the author to be stored in script. This information may be retrieved
+   with <a href="#scGet_Author">scGet_Author</a>.
+<p>
+   Examples:
+<p>   <pre>
+   #author "William Shakespeare"
+<p>   </pre>
+   or
+<p>   <pre>
+   #author Billy
+<p>   </pre>
+   (but not #author William Shakespeare! (that's more than one word)
+<b>directive #<a name="title">title</a></b><br>
+<u>Usage:</u><br>
+   #title "<i>The Long Title</i>"<br>
+   #title <i>one_word_title</i><br>
+<p>
+   Sets the title to be stored in script. This information is used
+   in error-reporting. It may be retrieved with <a href="#scGet_Title">scGet_Title</a>.
+<p>
+<br>
+<b>keyword <a name="typeof">typeof</a></b><br>
+<u>Usage:</u><br>
+   typeof(<i>type-declaration</i>)<br>
+<p>
+   Returns text description of a type, e.g.
+<p>   <pre>
+   "int"
+   "double*"
+   "char[256]"
+   "struct{int int int}"
+   "script{name name name}"
+<p>   </pre>
+   It was created specially for the type <b>script</b>. When you initialize the
+   script, you have to pass the 'typeof' to the function that does it, so that
+   it knows which functions or variables you may need.
+<p>
+<b>type <a name="script">script</a></b><br>
+   There was always a problem how to easy communicate between scripts.
+   To solve this I created the script type.
+<p>
+<h3>Built-in macros:</h3>
+<p>
+<b>#define <a name="SeeR">SeeR</a> "1.00" // the current version</b><br>
+<b>#define <a name="WAIT">WAIT</a> __vcpu(56)</b><br>
+<b>#define <a name="NULL">NULL</a> (void *)0</b><br>
+<b>#define <a name="c_import">c_import</a> import(1)</b><br>
+<p>
+<h3>Differences to C:</h3>
+<p>
+<b>directive #<a name="include">include</a></b><br>
+<u>Usage:</u><br>
+   #include "<i>file</i>"<br>
+   #include <i>internal-header</i><br>
+<p>
+   Internal headers is a feature of SeeR, that lets you make a header-file
+   inside your program as (char *) variable. Use scAdd_Internal_Header to
+   let SeeR know about specific header (and to assign it a name).
+<p>
+   Structures can be declared in C++ way:
+<p>   <pre>
+   struct TYPE_NAME{
+   ...
+   };
+<p>   </pre>
+<br>
+   However, they shouldn't be accessed as `struct TYPE_NAME', like
+<p>   <pre>
+     void Foo(struct TYPE_NAME x);
+<p>   </pre>
+   but simply in a C++ way
+<p>   <pre>
+     void Foo(TYPE_NAME x);
+<p>   </pre>
+   So all those typedefs to make the life easy are now unnecessary.
+<p>
+   List of unimplemented C features:
+<p>   <ul>
+   <li>old function declaration scheme,
+   <li>unions, bitfields and enums,
+   <li>goto instruction and labels,
+   <li>static variables in functions
+<p>   </ul>
+   List of unimplemented C++ features:
+<p>   <ul>
+   <li>templates,
+   <li>exceptions,
+   <li>class inheritance,
+   <li>static members,
+   <li>operator new/delete,
+   <li>and many other that came with ANSI C++(like namespaces,etc.)
+<p>   </ul>
+   So you see the implementation of C++ is quite limited.
+<p>
+<h1><a name="Builtin internal headers">Builtin internal headers</a></h1>
+<p>
+<b>#include <a name="Instances">Instances</a></b><br>
+   This header is used to make some operations on SeeR instances (other than
+   fork) available in scripts as a standard. The instructions don't operate on
+   true scInstance*, so they seem safe that one instance won't kill all the
+   others.
+<p>   <pre>
+   char *hdrInstances=
+   "
+   #ifndef SeeR_Internal_Instances
+   #define scstatus_FREE    0
+   #define scstatus_RUNNING 1
+   #define scstatus_PAUSED  2
+<p>
+   import void scKill_My_Forked_Instances();
+   import void scKill_Forked(int);
+   import int scGet_Forked_Status(int);
+   import int scGet_Actual_Priority();
+   #define SeeR_Internal_Instances
+   #endif
+   ";
+<p>   </pre>
+<br>
+<b>#include <a name="Kernel">Kernel</a></b><br>
+   Does not require any priority (before v0.8 it required scKernel right)
+   to run any specified function. To make the functions accessible,
+   scExport_Kernel() function should be used in your main program, which will
+   export all required functions. These functions give great freedom to
+   the script, so use it with care!
+<p>   <pre>
+   char *hdrKernel=
+   "
+   #ifndef SeeR_Internal_Kernel
+   #include Instances
+   //can call all imported kernel API function
+   #define scrights_KERNEL 256
+   //cannot ---
+   #define scrights_USER     0
+   //when no instance is being run:
+   #define scrights_TOP MAXINT
+<p>
+   typedef void scInstance;
+   typedef void* scScript;
+   import scInstance* scCreate_Instance(scScript,char*,...);
+   import scInstance* scFork_Instance(scInstance*);
+   import void scFree_Instance(scInstance *);
+<p>
+   import scScript scCompile_File(char *);
+   import scScript scCompile_Text(char *);
+   import scScript scLoad_Script(char *);
+<p>
+   import scInstance* scGet_This();
+   import scInstance* scGet_Forked(scInstance*,int);
+   import scInstance* scGet_Actual_Forked(int);
+   import void scPause_Instance(scInstance*,int);
+   import void scKill_Instance(scInstance*);
+   import void scKill_Forked_Instances(scInstance*);
+<p>
+   import int scGet_Script_Size(scScript);
+   import int scCall_Instance(scInstance*,int address,...);
+   import int scVCall_Instance(scInstance*,int,int,int*);
+   import int scStart_Instance(scInstance *,...);
+   import int scGet_Symbol(scInstance*,char*);
+   import int scLaunch_Instance(scInstance* inst,int spd,int address,...);
+<p>
+   import void scSet_Priority(scInstance*, int priority_level);
+   import int scGet_Priority(scInstance*);
+<p>
+   #define SeeR_Internal_Kernel
+   #endif
+   ";
+<p>   </pre>
+<br>
+<b>#include <a name="stdlib">stdlib</a></b><br>
+   This header contains some classes ready to use by every SeeR script.
+   That is:<br>
+<p>   <ul>
+   <li>class <b>string</b> - for easy string operation, like concatention,
+       substrings, comparison, conversion etc. Example:
+<p><pre>
+   string x,y="eagle";
+   x=y+" is flying";
+   //You can normally pass it as char*.
+   printf("%s\n",x);
+   if (y=="eagle") y="hawk";
+   x=y+" and "+x;
+   printf("%s\n",x(5,3));//"and"
+   if (x(9,5)=="eagle") is_eagle=1;
+<p></pre>
+   <li>class <b>vector</b> - for easy use of 3d vectors. Example:
+<p><pre>
+   vector x(1,2,3),y(3,4,5);
+   x+=y;
+   if (x+y>vector(10,11,12)) {x-=y;}
+   else {x+=y;}
+<p></pre>
+   <li>class <b>hashInt</b> - for easy use of hashes:unlimited-size arrays
+       using hash-functions. <b>Unimplemented. </b>Example:
+<p><pre>
+   hashInt x;
+   (int)x[1000000]=1;
+   (int)x[-100000]=-1;
+   if (x.exists(1000000)) printf("OK.\n");
+<p></pre>
+   <li>class <b>hashStr</b> - for easy use of hashes:arrays indexed with
+       strings. <b>Unimplemented. </b>Example:
+<p><pre>
+   hashStr x;
+   (int)x["Jola"]=1;
+   (int)x["Jas"]=-1;
+   if (x.exists("Yaga")) printf("Danger\n");
+<p></pre>
+<br>   </ul>
+<br>   <pre>
+   char *hdrStdLib=
+   "
+   #ifndef SeeR_Internal_StdLib
+   #include Instances
+<p>
+   /* class string */
+   class string{
+<p>
+   public:
+<p>
+    char *cstr;
+<p>
+    c_import(string) string();
+    c_import(string_SZ) string(char *x);
+    c_import(string_I) string(int x);
+    c_import(stringCC) string(string& f);
+<p>
+    c_import ~string();
+<p>
+    c_import(operator=(int)) string& operator=(int x);
+    c_import string& operator=(string& s);
+    c_import(operator=(char*)) string& operator=(char *s);
+<p>
+    c_import string operator+(string& x);
+    c_import(operator+(char*)) string operator+(char *s);
+<p>
+    c_import string sub(int start,int len);
+    c_import string operator()(int start,int len);
+<p>
+    c_import int cmp(string& x);
+    c_import bool operator==(string& x);
+    c_import bool operator!=(string& x);
+    c_import(operator==(char*)) bool operator==(char *x);
+    c_import bool operator>(string& x);
+    c_import bool operator<(string& x);
+    c_import bool operator>=(string& x);
+    c_import bool operator<=(string& x);
+    c_import void operator+=(string& x);
+    c_import(operator+=(char*)) void operator+=(char* x);
+<p>
+    c_import void del(int start,int len);
+    c_import void insert(int start,string& x);
+   //index of first found occurance
+    c_import int find(string& x);
+   //returns number of replaces
+   //when global==false, it replaces only once
+    c_import int replace(string& what,string& with,bool global=false);
+   //returns length of a string
+    c_import int length();
+<p>
+   /* operators */
+    c_import int toInt();//toint
+    c_import int operator(int)();//toint
+    c_import char& operator[](int idx);
+   /* for future, actually does nothing */
+    c_import void reconstruct();
+<p>
+   // class hashInt
+   class hashInt{
+   public:
+    c_import hashInt();
+    c_import ~hashInt();
+<p>
+    c_import void*& operator[](int id);
+<p>
+    c_import void add(int id,void *data);
+    c_import bool exists(int id);
+    c_import void *remove(int id);
+    c_import void *get(int id);
+<p>
+    c_import bool empty();
+<p>
+    c_import int first();
+    c_import int next();
+<p>
+   };
+<p>
+   // class hashStr
+   class hashStr{
+   public:
+    c_import hashStr();
+    c_import ~hashStr();
+<p>
+    c_import void*& operator[](char *id);
+<p>
+    c_import void add(char* id,void *data);
+    c_import bool exists(char* id);
+    c_import void *remove(char* id);
+    c_import void *get(char* id);
+<p>
+    c_import bool empty();
+<p>
+    c_import char *first();
+    c_import char *next();
+   };
+<p>
+   struct vector{
+    double x,y,z;
+   public:
+    c_import(vectorVOID) vector();
+    c_import vector(double,double,double);
+    c_import(vectorCC) vector(vector& v);
+<p>
+    c_import vector& operator=(vector& v);
+<p>
+    c_import vector operator+(vector& v);
+    c_import vector operator-(vector& v);
+    c_import vector operator*(vector& v);//cross product
+<p>
+    c_import void operator+=(vector& v);
+    c_import void operator-=(vector& v);
+    c_import void operator*=(vector& v);
+<p>
+    c_import bool operator==(vector& v);
+    c_import bool operator<(vector& v);
+    c_import bool operator>(vector& v);
+    c_import bool operator<=(vector& v);
+    c_import bool operator>=(vector& v);
+<p>
+    c_import void normalize();
+    c_import double length();
+<p>
+   };
+<p>
+   #define SeeR_Internal_StdLib
+   #endif
+   "
+<p>   </pre>
+<br><!-------------------------------------------------------------------->
+<br>
+<h1><a name="Conclusion">Conclusion</a></h1>
+<p>
+That's all for now (sorry if you find it not complete).
+If you find something unclear in the documentation, first look
+at the examples. They show almost every feature of SeeR. Then,
+if you're still confused, email me.<br>
+<center><b>                      Enjoy !!!</b></center><br>
+I'd be happy to see what you've used it for...<br>
+<p>
+<br>
+By Przemyslaw Podsiadly (just Przemek)<br>
+12 Modrzewiowa Street,<br>
+08-110 Siedlce, Poland.<br>
+<p>
+<mail>ppodsiad@elka.pw.edu.pl</a>
+<p>
+<a href="http://home.elka.pw.edu.pl/~ppodsiad/seer/">http://home.elka.pw.edu.pl/~ppodsiad/seer/</a>
+<p>
+<br>
